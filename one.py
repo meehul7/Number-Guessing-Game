@@ -1,10 +1,11 @@
 # Number Guessing Game
 # The computer thinks of a number from 1 to 100 and I have 5 tries to find it.
+# The player's name and score are saved in a text file after every game.
 
 import random  # bring in the random tool to pick a random number
 
 
-def play_game():  # one function that plays one full game
+def play_game():  # one function that plays one full game and gives back the score
     # The computer picks a secret number
     secret_number = random.randint(1, 100)  # pick a random number from 1 to 100
 
@@ -43,7 +44,8 @@ def play_game():  # one function that plays one full game
                 print("Congratulations! You guessed it in 1 attempt.")  # win message (1 try)
             else:  # more than one try
                 print("Congratulations! You guessed it in", tries_used, "attempts.")  # win message
-            return  # stop the game, the player won
+            score = 6 - tries_used  # fewer tries = more points (1 try = 5, 5 tries = 1)
+            return score  # stop the game and give back the score
         elif guess < secret_number:  # guess is smaller than the secret
             print("Too low! Attempts left:", 5 - tries_used)  # hint: go higher
         else:  # guess is bigger than the secret
@@ -53,15 +55,32 @@ def play_game():  # one function that plays one full game
     # We only reach here if the player never guessed it
     print("Game Over! The number was", secret_number)  # show the secret number
     print("Attempts used:", tries_used)  # show how many tries were used
+    return 0  # the player lost, so the score is 0
 
+
+def save_score(name, score):  # one function that saves the name and score in the file
+    file = open("scores.txt", "a")  # open the file in add mode ("a" keeps old scores)
+    file.write(name + " - " + str(score) + "\n")  # write one line like "Mehul - 5"
+    file.close()  # close the file so the data is saved
+
+
+# Ask the player's name once at the start
+name = input("Enter your name: ").strip()  # ask for the name and remove extra spaces
+while name == "":  # keep asking if the name is empty
+    print("Name cannot be empty.")  # show error message
+    name = input("Enter your name: ").strip()  # ask for the name again
 
 
 # Start the game and ask if the player wants to go again
 while True:  # keep running until we say stop
-    play_game()  # play one game
+    score = play_game()  # play one game and get the score
+    print("Your score:", score)  # show the score of this game
+    save_score(name, score)  # save the name and score in scores.txt
+    print("Score saved in scores.txt")  # tell the player the score is saved
     play_again = input("Play again? (y/n): ")  # ask if the player wants another game
     if play_again.lower() != "y":  # if the answer is not "y" (any case)
         print("Thanks for playing!")  # goodbye message
         break  # stop the program
+
 
 
