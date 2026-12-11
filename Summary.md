@@ -4,7 +4,7 @@
 
 **Language:** Python 3
 
-**Concepts:** Loops, Conditions, Functions, Random
+**Concepts:** Loops, Conditions, Functions, Random, File Handling
 
 **Code file:** `one.py`
 
@@ -13,6 +13,8 @@
 ## 1. Project Overview
 
 This project is a console-based guessing game. The computer picks a secret number between 1 and 100, and the player has 5 attempts to guess it. After each guess, the game says `Too high!` or `Too low!`. When the game ends, it shows the attempts used and asks `Play again? (y/n)`. For testing, the secret number is fixed to 42.
+
+**New task:** The player's name and score are now stored in a text file named `scores.txt`. The name is asked once at the start, and after every game one line like `Mehul - 5` is added to the file.
 
 ## 2. What I Have Done
 
@@ -25,7 +27,11 @@ This project is a console-based guessing game. The computer picks a secret numbe
 - Showed `Attempts left` after every guess, and `Attempts used` when the game is over.
 - Added a `while True` loop at the end that asks `Play again? (y/n)` and stops when the answer is not `y`.
 - Added a short comment on every line of the code, so it is easy to understand.
-- Tested the program with all 4 given test cases.
+- Asked the player's name once at the start, and asked again if the name was empty.
+- Made `play_game()` give back a score: `6 - tries_used` for a win (1 try = 5 points, 5 tries = 1 point) and `0` for a loss.
+- Wrote a new function `save_score(name, score)` that opens `scores.txt` in add mode (`"a"`), writes the name and score, and closes the file.
+- Showed `Your score:` and `Score saved in scores.txt` after every game.
+- Tested the program with all 4 given test cases and a new test case for the saved file.
 
 ## 3. Test Cases and Screenshots
 
@@ -44,8 +50,11 @@ The guess matched the secret number on the first try, so the game ended with the
 Output as text:
 
 ```text
+Enter your name: Mehul
 Enter your guess (1-100): 42
 Congratulations! You guessed it in 1 attempt.
+Your score: 5
+Score saved in scores.txt
 Play again? (y/n): n
 Thanks for playing!
 ```
@@ -121,8 +130,52 @@ Enter your guess (1-100): 20
 Too low! Attempts left: 0
 Game Over! The number was 42
 Attempts used: 5
+Your score: 0
+Score saved in scores.txt
 Play again? (y/n): n
 Thanks for playing!
+```
+
+### Test Case 5: Name and Score Saved in File
+
+**Input:** Name: Mehul, Guess: 42, then `y` and guesses 10, 90, 50, 30, 20, then `n`
+
+**Expected output:** `Your score: 5` for the first game, `Your score: 0` for the second game, and both lines saved in `scores.txt`
+
+The first game was won in 1 attempt, so the score was 5. The second game was lost, so the score was 0. Both games were added to the file as new lines, and the old line was not removed.
+
+Output as text:
+
+```text
+Enter your name: Mehul
+Enter your guess (1-100): 42
+Congratulations! You guessed it in 1 attempt.
+Your score: 5
+Score saved in scores.txt
+Play again? (y/n): y
+Enter your guess (1-100): 10
+Too low! Attempts left: 4
+Enter your guess (1-100): 90
+Too high! Attempts left: 3
+Enter your guess (1-100): 50
+Too high! Attempts left: 2
+Enter your guess (1-100): 30
+Too low! Attempts left: 1
+Enter your guess (1-100): 20
+Too low! Attempts left: 0
+Game Over! The number was 42
+Attempts used: 5
+Your score: 0
+Score saved in scores.txt
+Play again? (y/n): n
+Thanks for playing!
+```
+
+Content of `scores.txt`:
+
+```text
+Mehul - 5
+Mehul - 0
 ```
 
 ## 4. Hardships Faced and How I Overcame Them
@@ -138,6 +191,10 @@ Thanks for playing!
 | **Messages not matching the sheet.** My output was close, but small differences like `attempt` and `attempts` did not match. | I compared each message with the expected output word by word. I also print `1 attempt` for one try and `attempts` for more. |
 | **Indentation errors.** Python showed `IndentationError` because the spaces in my loops and `if` blocks were not equal. | I used 4 spaces every time and checked that each line was in the right block. |
 | **Making "Play again?" work.** I did not know how to restart the game without copying the code. | I put the game inside the `play_game()` function and called it in a `while True` loop. The loop stops with `break` when the answer is not `y`. |
+| **Old scores were deleted.** When I opened the file with `"w"`, every new game removed the old scores. | I changed it to `"a"` (add mode), so each new score is added at the end and old scores stay. |
+| **Could not join name and score.** `name + " - " + score` gave a `TypeError` because the score is a number. | I changed the score into text using `str(score)` before joining. |
+| **All scores were on one line.** The file showed `Mehul - 5Mehul - 0`. | I added `"\n"` at the end of each line, so every score starts on a new line. |
+| **Getting the score out of the function.** The score was made inside `play_game()`, so the main program could not see it. | I used `return score` in `play_game()` and stored the result in a variable in the main loop. |
 
 ## 5. What I Learned
 
@@ -146,6 +203,9 @@ Thanks for playing!
 - How to check the user's input so the program does not crash.
 - How to keep code neat by putting the game in a function.
 - How to pick a random number using the `random` module.
+- How to save data in a text file using `open()`, `write()` and `close()`.
+- The difference between `"w"` mode (overwrites the file) and `"a"` mode (adds to the file).
+- How to give back a value from a function using `return`.
 - How to test a program against given test cases and find the reason for a difference in output.
 
 ## 6. How to Run
@@ -156,11 +216,14 @@ python one.py
 
 For testing, the secret number is fixed to 42. To play with a random number, remove the line `secret_number = 42` in the code.
 
+After playing, open `scores.txt` in the same folder to see all saved names and scores.
+
 ## 7. Files in This Project
 
 ```
 Python-Projects/
-├── one.py   # main program
+├── one.py                    # main program
+├── scores.txt                # saved names and scores (made when you play)
 ├── README.md                 # project description
 └── Summary.md                # this summary
 ```
